@@ -96,7 +96,7 @@ function Home({ g }) {
           <div className="glass" onClick={(e) => e.stopPropagation()}>
             <h2>How to play</h2>
             <ul>
-              <li>Everyone starts with $1,000 and antes $20 each round.</li>
+              <li>Everyone starts with $1,000 and bets $20 each round.</li>
               <li>You get two cards. On your turn, bet that the next card lands lower, between, or higher, or pass.</li>
               <li>Win and the bet comes out of the pot. Lose and it goes in.</li>
               <li>Last player with money wins.</li>

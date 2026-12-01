@@ -45,13 +45,13 @@ function reduce(p, e) {
       let next = say({ ...p, reveal: p.reveal && { ...p.reveal, result: won ? "win" : "lose", amount: e.amount } },
         `${e.player} ${won ? "won" : "lost"} $${e.amount}`);
       if (won && p.game && e.amount >= p.game.pot)
-        next = note(next, { kind: "round", title: "Pot cleared", text: `${e.player} took the whole pot. New round: fresh cards, a $20 ante, and the turn order starts over.` });
+        next = note(next, { kind: "round", title: "Pot cleared", text: `${e.player} took the whole pot. New round: fresh cards, each player -$20, and the turn order starts over .` });
       return next;
     }
     case "PLAYER_PASSED":
       return say(p, `${e.previous_player} passed`);
     case "ROUND_STARTED":
-      return say(note(p, { kind: "round", title: "New round", text: `Everyone has played. Fresh cards, a $20 ante from each player, and ${e.current_player} goes first.` }), "New round: fresh cards, $20 ante");
+      return say(note(p, { kind: "round", title: "New round", text: `Everyone has played. Each player -$20, ${e.current_player} goes first.` }), "New round: fresh cards, $20 bet");
 
     case "PLAYER_GAVE_UP":
       return say(p, `${e.player} gave up`);
