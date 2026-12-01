@@ -33,7 +33,7 @@ function reduce(p, e) {
     }
 
     case "CARD_DRAWN": {
-      const hand = p.game?.players.find((x) => x.name === e.player)?.hand; // hand as it was before the bet
+      const hand = p.game?.players.find((x) => x.name === e.player)?.hand; 
       return { ...p, reveal: { player: e.player, card: e.drawn_card, hand, result: null } };
     }
     case "PLAYER_WON":
@@ -83,10 +83,8 @@ export function useGame() {
   }, []);
 
   const leave = useCallback(() => { const w = ws.current; ws.current = null; w?.close(); setS(init); }, []);
-  
-  const dismiss = (id) => setS((p) => ({ ...p, notices: p.notices.filter((n) => n.id !== id) }));
-  return { s, connect, send, leave, setError, dismiss };
   const setError = useCallback((error) => setS((p) => ({ ...p, error })), []);
+  const dismiss = (id) => setS((p) => ({ ...p, notices: p.notices.filter((n) => n.id !== id) }));
 
-  return { s, connect, send, leave, setError };
+  return { s, connect, send, leave, setError, dismiss };
 }
