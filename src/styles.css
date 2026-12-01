@@ -177,3 +177,18 @@ button, input { font: inherit; color: inherit; }
 /* give up */
 .btn.quit { background: transparent; border-color: var(--danger); color: var(--danger); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* table header: tidy + responsive */
+.t-head { flex-wrap: wrap; row-gap: 12px; }
+.turn { margin: 0; flex: 1 1 220px; }
+.t-meta { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.t-actions { display: flex; gap: 10px; }
+.btn.sm { padding: 9px 18px; font-size: .9rem; min-width: 96px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .t-meta { width: 100%; justify-content: space-between; }
+  .t-actions { margin-left: auto; }
+}
+
+/* glass notices */
+.glass.notice { text-align: center; animation: rise .25s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }

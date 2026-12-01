@@ -3,8 +3,9 @@ import { createRoom, joinRoom } from "./api";
 import { useGame } from "./useGame";
 
 const SHORT = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
-const HOLD_MS = 3000; // how long the revealed card stays up before the next turn
+const HOLD_MS = 3000; 
 const SUIT = { Hearts: "♥", Diamonds: "♦", Clubs: "♣", Spades: "♠" };
+const NOTICE_MS = 3000; 
 
 function Card({ c, size, tilt, state, hidden, className = "" }) {
   const style = { "--cw": size && `${size}px`, "--tilt": tilt && `${tilt}deg` };
@@ -39,12 +40,12 @@ function Home({ g }) {
   const [code, setCode] = useState("");
   const [view, setView] = useState(null); // null | "join" | "howto"
   const [busy, setBusy] = useState(false);
-  const [which, setWhich] = useState(null); // "create" | "join": which action is in flight
+  const [which, setWhich] = useState(null); 
   const [slow, setSlow] = useState(false);
-  const loading = busy || g.s.connecting; // REST call + websocket handshake
+  const loading = busy || g.s.connecting; 
   useEffect(() => {
     if (!loading) { setSlow(false); return; }
-    const t = setTimeout(() => setSlow(true), 4000); // Render's free tier can take a while to wake up
+    const t = setTimeout(() => setSlow(true), 4000); 
     return () => clearTimeout(t);
   }, [loading]);
 
@@ -157,7 +158,6 @@ function Lobby({ g }) {
 function Controls({ me, game, send }) {
   const max = Math.min(me.money, game.pot);
   const same = me.hand[0][2] === me.hand[1][2];
-  // Classic rule: equal cards -> bet higher/lower; otherwise -> between only.
   const options = same ? ["lower", "higher"] : ["between"];
   const [choice, setChoice] = useState("between");
   const [amount, setAmount] = useState(Math.min(50, max));
@@ -175,6 +175,28 @@ function Controls({ me, game, send }) {
         <button className="btn outline" onClick={() => send("PASS")}>Pass</button>
       </div>
     </div>
+  );
+}
+
+function Notice({ title, children, actions, onClick }) {
+  return (
+    <div className="overlay" onClick={onClick} style={onClick ? { cursor: "pointer" } : undefined}>
+      <div className="glass notice" role="alertdialog" onClick={(e) => e.stopPropagation()}>
+        <h2>{title}</h2>
+        {children && <p className="serif">{children}</p>}
+        {actions}
+      </div>
+    </div>
+  );
+}
+
+function NewGameButton({ send, error }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (error) setBusy(false); }, [error]); 
+  return (
+    <button className={`btn ${busy ? "loading" : ""}`} disabled={busy} onClick={() => { setBusy(true); send("PLAY_AGAIN"); }}>
+      {busy ? <span className="pick-label"><span className="spinner" />Starting…</span> : "New game"}
+    </button>
   );
 }
 
@@ -197,17 +219,23 @@ function Countdown({ ms }) {
 }
 
 function Table({ g }) {
-  const { s, send, leave } = g;
+  const { s, send, leave, dismiss } = g;
   const game = s.game;
-  // Keep the revealed card on screen for a few seconds after a bet resolves.
   const [hold, setHold] = useState(null);
-  const [confirm, setConfirm] = useState(false); // give-up confirmation
+  const [confirm, setConfirm] = useState(false); 
   useEffect(() => {
     if (!s.reveal?.result) return;
     setHold(s.reveal);
     const t = setTimeout(() => setHold(null), HOLD_MS);
     return () => clearTimeout(t);
   }, [s.reveal]);
+  const notice = !hold ? s.notices[0] : null;         
+  const gameOver = !hold && !notice && game?.winner;  
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => dismiss(notice.id), NOTICE_MS);
+    return () => clearTimeout(t);
+  }, [notice?.id]);
   if (!game) return <div className="table"><p className="serif">Waiting for the next move…</p><button className="btn outline" onClick={leave}>Leave</button></div>;
   const me = game.players.find((p) => p.name === s.me.name);
   const cur = game.players.find((p) => p.name === game.current_player);
@@ -223,9 +251,13 @@ function Table({ g }) {
     <div className="table">
       <header className="t-head">
         <h2 className="serif turn">{heading}</h2>
+        <div className="t-meta">
         <div className="pot-label"><span>Pot</span><b>${game.pot}</b></div>
-        {canGiveUp && <button className="btn quit" onClick={() => setConfirm(true)}>Give up</button>}
-        <button className="btn outline" onClick={leave}>Leave</button>
+        <div className="t-actions">
+          {canGiveUp && <button className="btn quit sm" onClick={() => setConfirm(true)}>Give up</button>}
+          <button className="btn outline sm" onClick={leave}>Leave</button>
+        </div>
+      </div>
       </header>
 
       <aside className="log-card serif" tabIndex={0}>
@@ -261,6 +293,20 @@ function Table({ g }) {
             <button className="btn outline" onClick={() => setConfirm(false)}>Keep playing</button>
           </div>
         </div>
+      )}
+      {notice && <Notice title={notice.title} onClick={() => dismiss(notice.id)}>{notice.text}</Notice>}
+      {gameOver && (
+        <Notice
+          title={`${game.winner} wins!`}
+          actions={<>
+            {s.role === "host"
+              ? <NewGameButton send={send} error={s.error} />
+              : <p className="serif">Waiting for the host to start a new game…</p>}
+            <button className="btn outline" onClick={leave}>Leave</button>
+          </>}
+        >
+          {s.endMessage || `${game.winner} is the last player standing.`}
+        </Notice>
       )}
       {s.error && <div className="err-card">{s.error}</div>}
     </div>
