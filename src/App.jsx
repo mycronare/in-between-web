@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoom, joinRoom } from "./api";
-import { useGame } from "./useGame";
+import { useGame, MAX_TRIES } from "./useGame";
 
 const SHORT = { Ace: "A", Jack: "J", Queen: "Q", King: "K" };
 const HOLD_MS = 3000; 
@@ -18,7 +18,6 @@ function Card({ c, size, tilt, state, hidden, className = "" }) {
   );
 }
 
-// [color, left %, top %, rotation, width vw, height vw]
 const DECO = [
   ["navy", -4, 22, -35, 22, 34], ["red", 8, 18, 8, 24, 22], ["navy", 36, 8, -20, 26, 22],
   ["pink", 60, 2, -6, 24, 22], ["turq", 66, -6, 30, 22, 14], ["red", 6, 84, 8, 26, 22],
@@ -38,7 +37,7 @@ function Backdrop({ children }) {
 function Home({ g }) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [view, setView] = useState(null); // null | "join" | "howto"
+  const [view, setView] = useState(null); 
   const [busy, setBusy] = useState(false);
   const [which, setWhich] = useState(null); 
   const [slow, setSlow] = useState(false);
@@ -58,7 +57,7 @@ function Home({ g }) {
   const create = () => guard("create", async () => g.connect((await createRoom()).room_id, name.trim()));
   const join = () => guard("join", async () => {
     if (!code.trim()) throw new Error("Enter a room code.");
-    try { await joinRoom(code); } catch (e) { if (e.status !== 409) throw e; } // 409 = already started; still try to reconnect by name
+    try { await joinRoom(code); } catch (e) { if (e.status !== 409) throw e; } 
     g.connect(code.trim(), name.trim());
   });
 
@@ -129,6 +128,14 @@ function CopyCode({ code }) {
         : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>}
     </button>
   );
+}
+
+function Reconnecting({ s }) {
+  return s.reconnecting ? (
+    <div className="toast reconnect" role="status">
+      <span className="spinner" />Connection lost. Reconnecting… ({s.attempt}/{MAX_TRIES})
+    </div>
+  ) : null;
 }
 
 function Lobby({ g }) {
@@ -245,7 +252,7 @@ function Table({ g }) {
   const heading = hold
     ? `${hold.player} ${hold.result === "win" ? "won" : "lost"} $${hold.amount}.`
     : game.winner ? `${game.winner} wins.` : myTurn ? "Your turn." : `${game.current_player}’s turn.`;
-  const hand = [...(hold?.hand || cur.hand)].sort((a, b) => a[2] - b[2]); // lower card on the left
+  const hand = [...(hold?.hand || cur.hand)].sort((a, b) => a[2] - b[2]); 
   const showMid = hold || !game.winner;
   return (
     <div className="table">

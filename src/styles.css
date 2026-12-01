@@ -192,3 +192,5 @@ button, input { font: inherit; color: inherit; }
 /* glass notices */
 .glass.notice { text-align: center; animation: rise .25s ease; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+
+.toast.reconnect { top: auto; bottom: 5vh; right: auto; left: 50%; transform: translateX(-50%); width: auto; max-width: 92vw; }
