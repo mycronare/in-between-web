@@ -185,16 +185,21 @@ function Controls({ me, game, send }) {
   );
 }
 
-function Notice({ title, children, actions, onClick }) {
-  return (
-    <div className="overlay" onClick={onClick} style={onClick ? { cursor: "pointer" } : undefined}>
-      <div className="glass notice" role="alertdialog" onClick={(e) => e.stopPropagation()}>
-        <h2>{title}</h2>
-        {children && <p className="serif">{children}</p>}
-        {actions}
-      </div>
+function Notice({ title, children, actions, onClick, modal }) {
+  const card = (
+    <div
+      className={`glass notice ${modal ? "" : "floating"}`}
+      role={modal ? "dialog" : "status"}
+      aria-modal={modal || undefined}
+      onClick={modal ? (e) => e.stopPropagation() : onClick}
+      style={!modal && onClick ? { cursor: "pointer" } : undefined}
+    >
+      <h2>{title}</h2>
+      {children && <p className="serif">{children}</p>}
+      {actions}
     </div>
   );
+  return modal ? <div className="overlay">{card}</div> : card;
 }
 
 function NewGameButton({ send, error }) {
@@ -304,6 +309,7 @@ function Table({ g }) {
       {notice && <Notice title={notice.title} onClick={() => dismiss(notice.id)}>{notice.text}</Notice>}
       {gameOver && (
         <Notice
+          modal
           title={`${game.winner} wins!`}
           actions={<>
             {s.role === "host"
